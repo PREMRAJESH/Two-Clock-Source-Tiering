@@ -1505,4 +1505,51 @@ Output: `data_derived/location_distortion_check.csv`
 ### 3. Repository Record Authored
 - Documented complete analysis in [`docs/viveka_phase4_reconciliation_memo_2026-10-11.md`](file:///d:/two-clock-source-tiering/docs/viveka_phase4_reconciliation_memo_2026-10-11.md).
 
+---
+
+## Session 2026-10-15: Forensic Resolution of Viveka's Review on Phase 4 Reconciliation Memo
+
+### 1. Context & Feedback Received
+Viveka re-checked the October 11 reconciliation memo and confirmed that:
+- Triage counts (26 applicable + 6 moot = 32 total), window spans (all 7 entities), p-values, and 10 published checksums all hold.
+However, Viveka identified four specific items requiring resolution:
+1. **Cursor Anchor:** Window start (`2023-01-30`) appeared to equal birth date in the memo table, contradicting the 28–33 day prior anchor claim.
+2. **Q5 / Item 35 Labeling Decision:** Standardizing 5 Kimi 404s and 1 Apple Intelligence bad redirect to `exclude` in `ct_artlist_audit.csv` is an active labeling decision impacting precision denominators; stays open until signed off.
+3. **Fix 7 Inequality Stripping:** Inequality symbols were stripped in the PDF build, obscuring the no-onset rule direction ($\max P(t) < 3$ vs. $\le 3$).
+4. **Item 25 Half-Answered:** The figure $0.063$ was an error in the frozen paper itself (line 345); pipeline used $N=33$ ($p=0.080$) while Table 2 used $N=34$ ($p=0.12$). The memo must declare which cohort is reported.
+
+### 2. Forensic Findings & Resolutions Implemented
+- **Problem 1 (Cursor Anchor):** Verified in `inputs_frozen/entities.py` that Cursor's ground-truth launch date is `2023-03-01` (`date_precision: "month"`). Window start `2023-01-30` is exactly **30 days prior to launch**, perfectly satisfying the uniform 28–33 day anchor rule (mean 30.1 days across all 50 entities). The memo and PDF had an isolated clerical copy-paste typo listing birth as `2023-01-30`. Corrected in both markdown memo and PDF generator.
+- **Problem 2 (Q5 / Item 35 Status):** Formally acknowledged that reclassifying dead links/bad redirects to `exclude` drops them from the precision denominator ($Y / (Y + N)$), which is an active methodological labeling choice. Item 35 / Part B(a) is formally left **OPEN** pending Viveka's review and sign-off, with options presented (retain `exclude`, score as noise `n`, or inspect via Wayback Machine).
+- **Problem 3 (Fix 7 Inequality Symbols & Direction):**
+  - Traced PDF stripping to unescaped `<` inside ReportLab table cells in `scripts/generate_phase4_pdf.py` (`No Onset (P(t) < 3)` parsed as an invalid HTML/XML tag). Replaced with `&lt;` and recompiled PDF cleanly.
+  - Re-confirmed rule direction: No-onset exclusion requires $\max P(t) < 3$ ($\max \le 2$). Onset qualification requires $\max P(t) \ge 3$. Across the 5 capped entities: `GPT-4` ($\max=4$) and `GPT-4o` ($\max=4$) achieve onset and enter testable denominator; `OpenAI o1` ($\max=0$), `DeepSeek` ($\max=2$), and `DeepSeek-R1` ($\max=0$) are excluded for no onset. Exactly **2 testable entities** hit the 250 cap.
+- **Problem 4 (Item 25 & Reported Cohort):**
+  - Acknowledged $p = 0.063$ at line 345 of `docs/standalone_working_paper.md` as an error in the frozen manuscript itself, logged as an active erratum to correct to $0.035$ upon unfreezing.
+  - Declared the reported cohort: **Table 2 primary reported specification is the Dynamic Threshold Cohort ($N=34, p=0.12$)** to match Viveka's published Part II paper (where lowering onset to $P(t) \ge 2$ admits DeepSeek). The **Fixed Baseline Cohort ($N=33, p=0.080$)** evaluated by Prem's pipeline is documented as a secondary robustness specification.
+
+---
+
+## Session 2026-10-18: Resolution of Viveka's Directive & Option C Scoping
+
+### 1. Feedback Received from Viveka Mohan Das
+Viveka reviewed the October 15 addendum and delivered the following decisions and corrections:
+1. **Item 35 / Part B(a) Signed Off:** Signed off on Option 1 (retain `exclude` for the 6 dead-link/redirect rows, keeping published `ct_artlist_audit.csv` and `ct_artlist_precision.csv` on Zenodo). Requested a footnote reporting the alternative noise penalty (Kimi 20.0%, Apple Intelligence 96.0%, no verdict change).
+2. **Primary Specification vs. Robustness Row:** Clarified that the published v2 paper's **primary headline specification** is the **10% ramp with onset $P \ge 3$ ($28/33, p = 6.62 \times 10^{-5}$)**. The $0.035$ ($23/33$) and $0.12$ ($22/34$) are both 20%-ramp cells belonging to Table 2's robustness row, not the primary specification. Requested relabeling them as robustness specifications.
+3. **Fixed-Baseline vs. Dynamic-Cohort (0.080 vs. 0.12):** Keep explanation as a note on the 20% ramp row; Viveka asked if $0.080$ should be added to the paper.
+4. **Origin of 0.063:** Requested confirmation of where $0.063$ came from in the 20% ramp family and verification against line 345 of the frozen working paper.
+5. **N=33 Question:** Confirmed answered by §4.7 (50 -> 40 -> 33); no further breakdown needed.
+6. **Selection of Option C:** Formally chose Option C. Requested scoping as a methodological diagnostic paper on peak-week volume vulnerability to impulse shocks using frozen v1 data only (no re-harvesting, no unfreezing until scope signed off).
+
+### 2. Actions & Findings
+- **Item 35 Formally Closed:** Recorded Viveka's sign-off on Option 1 in `docs/viveka_reconciliation_addendum_2026-10-15.md` with the required alternative footnote.
+- **Specification Hierarchy Realigned:**
+  - Headline Primary Baseline: $10\%$ ramp, $P \ge 3$ ($28/33$, $84.8\%$, $p = 6.62 \times 10^{-5}$). Replicated bit-for-bit.
+  - Table 2 Robustness Row: $20\%$ ramp, $P \ge 3$ ($23/33$, $p = 0.035$); $20\%$ ramp, $P \ge 2$ dynamic ($22/34$, $p = 0.12$).
+  - Recommended NOT adding $0.080$ ($N=33$ static) to Table 2; retained strictly in pipeline comments as parameter invariance validation.
+- **Tracing the $0.063$ Erratum:** Confirmed line 345 of `docs/standalone_working_paper.md` contains the erratum (`p = 0.063 at 20% ramp, P >= 3 in selected raw variants`). In the 20% ramp family, the true baseline cell is $p = 0.035$ ($23/33$). The figure $0.063$ was an inadvertent draft import from an exploratory subvariant ($n=19, k=14 \implies p = 0.0636$ or $n=24, k=17 \implies p = 0.0639$), logged as an active erratum for unfreezing.
+- **Option C Scope Formulated:** Drafted complete formal scoping proposal for the methodological diagnostic paper ("Impulse Fragility in Temporal Citation Analysis") covering proportional ramp vulnerability, the $(1,1,1)$ identity test, and longitudinal impulse damping on frozen v1 data.
+
+
+
 

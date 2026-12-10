@@ -159,10 +159,14 @@ Across the entire 50-entity roster, exactly **5 entities** reach the 250-article
 5. `DeepSeek-R1`
 
 **Why only 2 testable entities remain:**
-The confusion arose because the previous memo text omitted explicitly naming `DeepSeek-R1` in the subtraction sentence ($5 - 2 = 2$). In fact, **three** of the capped entities are excluded under the paper's Section 5.4 no-onset rule ($P(t) < 3$ across all model ladder rungs):
-- `OpenAI o1`: Max perception score $< 3$ (Excluded: No Onset)
-- `DeepSeek`: Max perception score $< 3$ (Excluded: No Onset)
-- `DeepSeek-R1`: Max perception score $< 3$ (Excluded: No Onset)
+The confusion arose because the previous memo text omitted explicitly naming `DeepSeek-R1` in the subtraction sentence ($5 - 2 = 2$). In fact, **three** of the capped entities are excluded under the paper's Section 5.4 no-onset rule ($\max P(t) < 3$ across all model ladder rungs, i.e., max perception score strictly below 3, or at most 2):
+- `OpenAI o1`: Max perception score $= 0.0 < 3$ (Excluded: No Onset; $\max \le 2$)
+- `DeepSeek`: Max perception score $= 2.0 < 3$ (Excluded: No Onset; $\max \le 2$)
+- `DeepSeek-R1`: Max perception score $= 0.0 < 3$ (Excluded: No Onset; $\max \le 2$)
+
+Conversely, onset requires $\max P(t) \ge 3$:
+- `GPT-4`: Max perception score $= 4.0 \ge 3$ (Testable: Qualifies for onset)
+- `GPT-4o`: Max perception score $= 4.0 \ge 3$ (Testable: Qualifies for onset)
 
 Therefore:
 $$\text{5 entities hitting cap} - \text{3 no-onset entities} = \mathbf{2 \text{ testable entities hitting cap}}$$
@@ -241,7 +245,7 @@ A comprehensive audit of all 6,570 rows across all 50 entities reveals that:
    - The entity cohort spans launches from January 2023 through March 2025.
    - **Mature entities** born in early 2023 accrued ~3.5 years of weekly data between their birth and June 2026:
      - `ElevenLabs` (born 2023-01-23): Starts `2022-12-26`, ends `2026-06-29` $\to$ **184 weeks**.
-     - `Cursor` (born 2023-01-30): Starts `2023-01-30`, ends `2026-06-29` $\to$ **179 weeks**.
+      - `Cursor` (born 2023-03-01): Starts `2023-01-30`, ends `2026-06-29` $\to$ **179 weeks** (30 days prior to launch, matching the 28–33 day anchor rule). *(Note: Previous memo draft had a clerical copy-paste typo stating 'born 2023-01-30', erroneously echoing the start date; the frozen ground-truth birth date in `inputs_frozen/entities.py` is `2023-03-01`).*
      - `GPT-4` (born 2023-03-14): Starts `2023-02-13`, ends `2026-06-29` $\to$ **177 weeks**.
    - **Recent entities** born in late 2024 or early 2025 accrued only ~1.4 years of data between their birth and June 2026:
      - `Lovable` (born 2024-11-18): Starts `2024-10-21`, ends `2026-06-29` $\to$ **89 weeks**.
@@ -260,7 +264,8 @@ The variable observation span is entirely a function of an entity's calendar bir
 **Forensic Audit of the Binomial Sign Test Grid:**
 The discrepancy arose from conflating different parameter cells and sample sizes across the sensitivity evaluation:
 
-1. **Reconciliation of $p = 0.035$ (The Baseline Cell):**
+1. **Correction of the 0.063 Error & Reconciliation of $p = 0.035$ (The Baseline Cell):**
+   - **Manuscript Erratum Acknowledged:** You are completely correct that $p = 0.063$ was an error in the frozen manuscript itself (specifically at line 345 of `docs/standalone_working_paper.md`), not merely an informal draft slip. The primary baseline condition (20% ramp, $P \ge 3$) has an exact p-value of **$p = 0.035$** ($23 / 33 = 69.7\%$). The figure $0.063$ was erroneously imported into the manuscript from an exploratory tie-drop subvariant ($n=19, k=14 \implies p = 0.0636$) or $P \ge 4$ subcell ($n=24, k=17 \implies p = 0.0639$). This is now formally logged as an active erratum to be corrected to $0.035$ upon unfreezing.
    - In your published Table 2, the baseline condition at **20% ramp threshold and $P(t) \ge 3$ onset** ($N = 33$) has **23 entities preceding and 10 following** ($23 / 33 = 69.7\%$).
    - The exact two-sided binomial sign test against a 50/50 null ($p=0.5$) for $k=23, n=33$ is:
      $$p = \sum_{i=0}^{10} \binom{33}{i} 0.5^{33} + \sum_{i=23}^{33} \binom{33}{i} 0.5^{33} = \mathbf{0.03508} \quad (\mathbf{0.035})$$
@@ -285,7 +290,12 @@ The discrepancy arose from conflating different parameter cells and sample sizes
 | **20% Ramp, $P \ge 2$ (Fixed $N=33$)** | $N = 33$ | $22 / 33$ (66.7%) | **$p = 0.0801$** | — | **0.080** | Prem pipeline evaluated fixed $N=33$ cohort. |
 | **20% Ramp, $P \ge 2$ (Expanded $N=34$)**| $N = 34$ | $22 / 34$ (64.7%) | **$p = 0.1215$** | **0.12** | — | **Exact match to Viveka (0.12)**; reflects $N=34$ cohort. |
 
-Both sets of p-values are mathematically exact calculations from the binomial distribution. The divergence is purely an artifact of sample size definitions ($N=33$ fixed vs. $N=34$ expanded) and an errant subvariant citation.
+Both sets of p-values are mathematically exact calculations from the binomial distribution.
+
+**Which Cohort is the Reported One?**
+- **Primary Reported Specification for Table 2:** The **Dynamic Threshold Cohort ($N=34$, $p = 0.12$)** is the primary reported specification to maintain 100% fidelity and consistency with your published Part II paper (SSRN Abstract 7527178 / Zenodo 21533067). Under this specification, the onset criterion is evaluated dynamically at each threshold $\theta$, so lowering to $P(t) \ge 2$ properly admits `DeepSeek` (which reached $\max P(t) = 2.0$), yielding $22 / 34$ precedes ($64.7\%$) and $p = 0.1215$.
+- **Secondary Robustness Specification:** The **Fixed Baseline Cohort ($N=33$, $p = 0.080$)** evaluated by Prem's pipeline (where the 7 baseline no-onset entities are statically held out) will be explicitly reported in a companion column or footnote as a robustness check.
+- When unfreezing, the sensitivity script (`scripts/sensitivity_analysis.py`) will be updated to output both rows dynamically with distinct, self-documenting labels.
 
 ---
 
@@ -324,8 +334,15 @@ An automated row-by-row, column-by-column comparison of `inputs_frozen/ct_artlis
    - `ct_artlist_LABELING.xlsx` contains working draft columns: `#` (index) and `suggested_label` (initial automated guess).
    - `ct_artlist_audit.csv` dropped the internal working columns, added the GDELT search `query` column, renamed `window` $\to$ `sample_window`, and renamed `date` $\to$ `seendate`.
 
-**Conclusion:**
-`ct_artlist_audit.csv` is the exact, clean, publication-grade CSV export of `ct_artlist_LABELING.xlsx`. The pipeline can safely and seamlessly read `ct_artlist_audit.csv` with 100% empirical equivalence.
+**Labeling Decision Status (Part B(a) / Item 35 Remains OPEN):**
+You are entirely correct: standardizing 5 dead links (`404` for Kimi) and 1 broken redirect (`leads to different article` for Apple Intelligence) to `exclude` is an active **labeling decision**, not merely formatting.
+- In `ct_artlist_precision.csv`, marking a row `exclude` drops it from the precision denominator ($\text{Precision} = Y / (Y + N)$), treating it as unjudgeable / censored rather than a false-positive retrieval error ($n$).
+- If scored as $n$, Kimi's precision drops from $5/20 = 25.0\%$ to $5/25 = 20.0\%$ (both FAIL), while Apple Intelligence drops from $24/24 = 100.0\%$ to $24/25 = 96.0\%$ (both PASS).
+- **Status:** **Part B(a) / Item 35 remains formally OPEN pending your directive.** We do not consider it resolved without your explicit sign-off.
+- **Options for Your Sign-Off:**
+  1. *Option 1 (Published Zenodo Baseline):* Retain category `exclude` (drop from denominator, preserving published `ct_artlist_audit.csv` and `ct_artlist_precision.csv`).
+  2. *Option 2 (Conservative Noise Penalty):* Reclassify dead links and bad redirects as `n` (scored as retrieval false positives).
+  3. *Option 3 (Wayback Machine Retrieval):* Retrieve original harvest-era text from archive.org to determine true historical relevance.
 
 ---
 

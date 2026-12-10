@@ -1,0 +1,638 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,multirow,threeparttable}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period,justification=justified,singlelinecheck=false]{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{fancyhdr}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,
+            pdftitle={Domain Coverage Prominence and Citation Ramp Collapse: A Diagnostic Study of Source-Weighted Precedence in AI Perception Research},
+            pdfauthor={Prem Sargara},
+            pdfkeywords={source tiering, citation weighting, Two-Clock Model, AI perception, Jenks natural breaks, impulse truncation, identity diagnostic, GDELT}]{hyperref}
+
+\urlstyle{tt}
+\emergencystretch=2.5em
+\linespread{1.07}
+\setlength{\parskip}{3pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\bibsep}{2pt}
+
+\definecolor{ink}{HTML}{1F2933}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\bw}{\bm{w}}
+\newcommand{\bC}{\bm{C}}
+\newcommand{\tramp}{t_{\mathrm{ramp}}}
+\newcommand{\tpeak}{t_{\mathrm{peak}}}
+\newcommand{\tonset}{t_{\mathrm{onset}}}
+\newcommand{\Cfloor}{C_{\mathrm{floor}}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\small\itshape Domain coverage prominence and citation ramp collapse}
+\fancyfoot[C]{\small\thepage}
+
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ title
+\begin{center}
+{\LARGE\bfseries Domain Coverage Prominence and Citation Ramp Collapse:\\[4pt]
+\Large A Diagnostic Study of Source-Weighted Precedence in AI Perception Research\par}
+\vspace{1.1em}
+{\large Prem Sargara}\\[2pt]
+{\itshape Independent Researcher}\\[2pt]
+\small ORCID: \href{https://orcid.org/0009-0004-8712-4521}{0009-0004-8712-4521} \textperiodcentered{} Email: \texttt{premrajesh.research@gmail.com}\\[2pt]
+\small Repository: \url{https://github.com/PREMRAJESH/two-clock-source-tiering}\\[6pt]
+\small In collaboration with, and building upon, the Two-Clock Model of Viveka Mohan Das (AISearch Global)\\[2pt]
+\small Preprint \textperiodcentered{} December 2026 \textperiodcentered{} Archived at Zenodo: \href{https://doi.org/10.5281/zenodo.21532574}{doi:10.5281/zenodo.21532574}
+\end{center}
+\vspace{0.4em}
+
+\begin{abstract}
+\noindent\textbf{Note:} This paper reports no valid source-weighted precedence result; it is a methods note documenting an empirical domain-tiering framework, a pipeline failure, and design principles for future work.
+
+Whether third-party news coverage of an emerging technology precedes the point at which large language models (LLMs) acquire reliable factual knowledge of it is a question of both scientific and practical interest. The Two-Clock Model of Mohan~Das reports that raw citation ramps lead the onset of AI perception in 28 of 33 testable entities (84.8\%; median lead $+83$ days; exact two-sided sign test $p = 6.62\times10^{-5}$), yet raw counts weight a newspaper of record and an automated syndicated copy identically. Building upon Mohan~Das's frozen baseline inputs and experimental design---and not as part of Mohan~Das's original experimental protocol---the author independently formulated the source-tiering and weighting extension investigated here, to examine whether source authority modulates precedence. We develop a reproducible, data-driven framework for asking whether source prominence changes that result: we (i)~define a domain coverage-prominence metric, $\log(\text{Breadth}\times\text{Volume}+1)$, and partition 1{,}239 publishing domains in GDELT article lists into three tiers by Jenks natural breaks ($\mathrm{GVF}=0.8729$; Tier~1: 196 [15.8\%], Tier~2: 445 [35.9\%], Tier~3: 598 [48.3\%]); (ii)~reproduce the published baseline exactly from frozen inputs, for both the single-run ($N=33$) and multi-run consensus ($N=32$) cohorts; and (iii)~formalize continuous and binary tier-weighting operators. Applying these operators produced an apparent collapse of precedence ($13/33$, median lead $-51$ days, $p=0.296$) that was identical in all 16 cells of a weight sweep. We show that this result is a pipeline artifact: domain metadata had been harvested only for each entity's peak-citation week, and zero-filling the remaining weeks reduces every series to a single-point impulse, so that the ramp rule returns the peak week for every weight vector and the test degenerates into a comparison of peak-citation date against perception onset. We introduce the $(1,1,1)$ identity diagnostic, which requires unit tier weights to reproduce the unweighted result; the original pipeline failed it for 22 of 33 entities. We close with five design principles for source-weighted precedence analysis. The weighted results were pipeline artifacts of this truncation and have been formally withdrawn; whether source authority modulates precedence remains an open empirical question requiring a longitudinal re-harvest.
+\end{abstract}
+
+\noindent\textbf{Keywords:} source tiering; citation weighting; Two-Clock Model; AI perception; Jenks natural breaks; impulse truncation; identity diagnostic; GDELT; bibliometric precedence; methodological robustness.
+
+\section*{Foreword}
+\noindent\textit{by Viveka Mohan Das}\\
+Founder, AISearch Global (aisearch.global) \textbar{} vivekamohandas.com
+
+\medskip
+The Two-Clock Model was built on a simple empirical claim: that structural presence in the citation landscape precedes AI perception for technology entities. The baseline held -- 28 of 33 entities, median lead 83 days, $p = 6.6 \times 10^{-5}$. That finding has not changed.
+
+What Prem Sargara has done in this paper is something harder to do than getting a result. He reproduced the baseline exactly, then tried to extend it -- and when the extension failed a basic consistency test, he stopped, found out why, and documented the mechanism rather than the conclusion.
+
+The finding that collapsed was not mine. The weighted source-tiering extension was his own design, proposed as an enhancement to the pipeline. When 16 materially different weight vectors produced identical results, it would have been easy to treat the invariance as evidence of robustness. Instead, Prem asked why -- and the answer, single-week impulse truncation, invalidated the entire weighted cohort.
+
+I want to be direct about why I approved this paper for submission: it makes the Two-Clock baseline more credible, not less. Any researcher examining my published result now has access to an independent replication at the entity level, a formal withdrawal of a failed extension with the exact mechanism documented, and five design principles for avoiding the same failure in future pipelines. That is a stronger evidentiary foundation than a clean sweep of confirmatory results would have provided.
+
+Science that corrects itself is more trustworthy than science that never finds anything to correct. Prem's work here is an example of the former.
+
+\medskip
+\noindent Viveka Mohan Das\\
+Founder, AISearch Global \textbar{} aisearch.global\\
+vivekamohandas.com\\
+December 2026
+
+\bigskip
+
+% ------------------------------------------------------------------ 1
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{How models come to know entities}
+
+How frontier LLMs acquire factual representations of real-world entities is a central question in computational social science, information retrieval and AI safety. As foundation models increasingly stand in for search engines as mediators of knowledge, the temporal dynamics that govern what they know about an entity bear on information diffusion, competitive intelligence and the fidelity of the public record.
+
+The Two-Clock Model of Mohan~Das~\cite{mohandas2026} studies this empirically by relating two clocks:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Structural web presence}, $S(t)$: the chronological inception of an entity on the web (for example domain registration, first homepage capture or public repository launch).
+  \item \textbf{AI perception}, $P(t)$: the progressive crystallization of factual knowledge about the entity in dated base-model checkpoints, evaluated along a longitudinal ladder of models without live search augmentation.
+\end{enumerate}
+The candidate driver linking them is the third-party attention an entity receives, $C(t)$: weekly counts of news citations harvested from a global event database. The central thesis is that the perception gap $G(t)$ between the two clocks narrows as citations accumulate. In the unweighted baseline established by Mohan~Das, citation ramps lead perception onset in 28 of 33 testable technology entities (84.8\%), with a median lead of $+83$ days and an exact two-sided binomial sign test of $p=6.62\times10^{-5}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/fig1_two_clock.pdf}
+\caption{Temporal structure of the Two-Clock analysis for a single entity. The citation ramp $\tramp$ is the first week at which weekly citation volume $C(t)$ crosses a proportional threshold of its peak (Section~\ref{sec:precedence}). Perception onset $\tonset$ is the first dated checkpoint at which the factual-knowledge score reaches 3. Precedence holds when $\Delta t=\tonset-\tramp>0$. Section~\ref{sec:impulse} shows that a pipeline which silently replaces $\tramp$ by $\tpeak$ tests a different quantity.}
+\label{fig:twoclock}
+\end{figure}
+
+\subsection{The source-authority question}
+
+The baseline metric $C(t)$ is blind to who is speaking. An investigative feature in a newspaper of record, a technical analysis in a trade publication and a thirty-word press release republished verbatim by an automated regional affiliate each contribute $+1$ to the weekly count. Information diffusion is not uniform in this way~\cite{rogers2003}: institutional outlets have editorial verification, broad distribution and persistent search indexing, whereas the long tail produces high-volume, low-friction content.
+
+To investigate whether source authority alters temporal precedence, the author (Prem Sargara) independently conceived and formulated the source-tiering and weighting framework evaluated in this paper. This is an extension that was not part of Mohan~Das's original Two-Clock experimental design; it was built on top of Mohan~Das's frozen baseline data and inputs, and does not modify or supersede the original experiment. It was motivated by three competing hypotheses:
+\begin{description}[leftmargin=1.2em,style=nextline]
+  \item[$H_{\mathrm{Inst}}$ (institutional).] Weighting citations by domain prominence sharpens the ramp signal, filtering noise and increasing precedence concordance ($\Delta t>0$).
+  \item[$H_{\mathrm{Diff}}$ (diffuse ingestion).] Pretraining crawls ingest long-tail, un-curated web text long before institutional newsrooms cover an entity, so that authority weighting delays the measured ramp and attenuates precedence.
+  \item[$H_{0}$ (null).] Domain prominence is orthogonal to early citation timing and leaves precedence unchanged.
+\end{description}
+
+\subsection{Contributions and scope}
+
+Resolving this question without proprietary authority scores (such as commercial domain-rating products, which are opaque, non-reproducible and subject to drift) requires an open, observable measure of prominence. This paper provides five contributions.
+\begin{enumerate}[label=\textbf{C\arabic*.}]
+  \item \textbf{An empirical domain-tiering metric.} We define $\M_d=\log(\mathrm{Breadth}_d\times\mathrm{Volume}_d+1)$ from observed coverage alone and partition 1{,}239 publishing domains into three tiers by Jenks natural breaks, with no manual labeling.
+  \item \textbf{Syndication and geography audits.} We document qualitative syndication patterns across regional affiliates and report an exploratory geographic audit of a single contrast week that found only day-scale timing differences between domestic and international coverage; because it covers only one week, it cannot speak to multi-month lag.
+  \item \textbf{Independent baseline reproduction.} We release an open Python pipeline that reproduces the published baseline exactly for the single-run ($N=33$, $28/33$, $p=6.62\times10^{-5}$) and consensus ($N=32$, $27/32$, $p=1.13\times10^{-4}$) cohorts.
+  \item \textbf{Diagnosis of single-week impulse truncation.} We prove that when domain metadata exist only for the peak week and other weeks are zero-filled, a proportional ramp rule returns the peak week regardless of the weights, and we demonstrate that this explains the earlier apparent collapse.
+  \item \textbf{The $(1,1,1)$ identity diagnostic.} We formulate a cheap, necessary-condition test that exposes this failure class, and we derive five design principles from it.
+\end{enumerate}
+\emph{Scope.} This paper does \emph{not} report a valid source-weighted precedence estimate. The weighted statistics generated before the diagnosis were artifacts and have been withdrawn (Section~\ref{sec:withdrawal}); $H_{\mathrm{Inst}}$, $H_{\mathrm{Diff}}$ and $H_0$ therefore remain untested.
+
+% ------------------------------------------------------------------ 2
+\section{Background}
+\label{sec:background}
+
+\paragraph{Authority measures.} Scholarly bibliometrics has long weighted citations by the standing of their source: journal impact factors~\cite{garfield2006}, eigenvector-based journal scores~\cite{bergstrom2007}, author-level indices~\cite{hirsch2005} and link-analysis rankings of the web~\cite{page1999} are canonical examples. In the open news web, hyperlinks between articles are sparse, and the commonly used commercial visibility scores are proprietary. We therefore adopt a deliberately simple, reproducible proxy computed from the data at hand.
+
+\paragraph{News event data.} GDELT~\cite{leetaru2013} indexes global online news at scale and exposes article lists and timelines through open endpoints; we use its article-list (ArtList) output as the citation source.
+
+\paragraph{Natural breaks.} Fisher~\cite{fisher1958} showed that the partition of ordered one-dimensional data into $k$ groups minimizing within-group squared deviation can be found exactly by dynamic programming; the natural-breaks procedure of Jenks~\cite{jenks1967}, widely used in cartography, shares this objective, and efficient exact solvers exist~\cite{wang2011}.
+
+\paragraph{Near-duplicate detection.} Verbatim republication is a known property of news feeds, and shingling with min-wise hashing~\cite{broder1997} and locality-sensitive hashing~\cite{indyk1998} are standard tools for consolidating near-duplicates; we recommend them in Section~\ref{sec:principles}.
+
+\paragraph{Reproducibility and invariance testing.} Computational results are only as trustworthy as their pipelines~\cite{peng2011,sandve2013}. The identity diagnostic of Section~\ref{sec:identity} is an instance of metamorphic testing~\cite{chen1998}: it checks a known relation between inputs and outputs when no ground-truth output is available.
+
+% ------------------------------------------------------------------ 3
+\section{Data and Empirical Domain Tiering}
+\label{sec:tiering}
+
+\subsection{Domain normalization}
+
+Raw GDELT URLs exhibit fragmented domain naming, crawler artifacts and protocol inconsistencies. Before computing any metric, each URL passes through a deterministic normalization (Table~\ref{tab:norm}): (1)~protocol stripping (\texttt{http://}, \texttt{https://}, \texttt{ftp://}, trailing slashes); (2)~removal of port suffixes introduced by crawlers (for example \texttt{theguardian.com:443}); (3)~lowercasing to ASCII; and (4)~consolidation of regional mirror subdomains where root ownership is invariant.
+
+\begin{table}[t]
+\centering
+\caption{Worked example of the four-stage domain normalization.}
+\label{tab:norm}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Stage & Result \\
+\midrule
+Raw URL & \texttt{HTTPS://WWW.Neowin.Net:443/news/...} \\
+1. Protocol stripping, 3. case normalization & \texttt{www.neowin.net:443/news/...} \\
+2. Path and port removal & \texttt{www.neowin.net} \\
+4. Subdomain consolidation & \texttt{neowin.net} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The domain coverage metric}
+
+We define the \emph{domain coverage metric} exclusively from observation within the article-list corpus:
+\begin{equation}
+\M_d=\log\bigl(\mathrm{Breadth}_d\times\mathrm{Volume}_d+1\bigr),
+\label{eq:metric}
+\end{equation}
+where $\mathrm{Breadth}_d\in\mathbb{N}^{+}$ is the number of distinct tracked entities covered by domain $d$, $\mathrm{Volume}_d\in\mathbb{N}^{+}$ is the total number of articles $d$ published about all tracked entities, and $\log$ is the natural logarithm, which compresses the heavy-tailed distribution typical of web publishing. The $+1$ pseudocount keeps the metric defined and non-negative; in fact every observed domain has $\M_d\ge\log 2$. The metric captures two dimensions: \emph{horizontal topical breadth}, since a domain that covers many distinct developments is more likely a general-purpose newsroom, and \emph{vertical intensity}, since sustained volume signals topical investment.
+
+\begin{remark}[Construct validity]
+$\M_d$ is a function of $\mathrm{Breadth}_d$ and $\mathrm{Volume}_d$ within the 50 tracked entities only. It measures \emph{coverage prominence in this corpus}, not editorial standing, and it counts syndicated copies in $\mathrm{Volume}_d$. We use ``tier'' in this operational sense throughout (see Section~\ref{sec:limits}).
+\end{remark}
+
+\subsection{Jenks natural-breaks partition}
+
+To partition the distribution of $\M_d$ into authority tiers without arbitrary thresholds we apply one-dimensional $k$-means / Jenks natural-breaks optimization with $k=3$ tiers $T_1,T_2,T_3$. The objective minimizes the sum of squared deviations from class means,
+\begin{equation}
+\mathrm{SDAM}=\sum_{k=1}^{3}\sum_{i\in T_k}\bigl(\M_i-\bar{\M}_{T_k}\bigr)^2,
+\qquad
+\mathrm{SDCM}=\sum_{i=1}^{N}\bigl(\M_i-\bar{\M}\bigr)^2,
+\end{equation}
+where $\bar{\M}_{T_k}$ is the mean of tier $k$ and $\bar{\M}$ is the grand mean. Partition quality is the goodness of variance fit,
+\begin{equation}
+\mathrm{GVF}=1-\frac{\mathrm{SDAM}}{\mathrm{SDCM}},
+\end{equation}
+and we regard a partition as acceptable when $\mathrm{GVF}\ge0.70$, a common rule of thumb.
+
+An initial analytical run across 49 entities (3{,}413 article records) identified 1{,}210 unique normalized publishing domains (Jenks breaks $[1.6094, 3.0445]$, $\mathrm{GVF}=0.8606$; Tier~1: 178 [14.7\%], Tier~2: 403 [33.3\%], Tier~3: 629 [52.0\%]). The domain count changed when \emph{DeepSeek-R1} was added to complete the 50-entity harvest: its 250-article harvest cap contributed 29 net-new unique domains not present in the 49-entity run (arising from distinct publisher sources in its peak-citation articles), expanding the corpus to 1{,}239 unique publishing domains across 3{,}663 articles and shifting the lower Jenks break from $1.6094$ to $1.3863$ (the upper break $3.0445$ and the GVF-acceptance threshold are unaffected). The Zenodo record \href{https://doi.org/10.5281/zenodo.21532574}{doi:10.5281/zenodo.21532574} matches this 1{,}239-domain, 3{,}663-article version; the deposited \path{data_derived/domain_tier_map.csv} is the source of the corpus figures reported here. On this full 50-entity corpus of 1{,}239 domains, the Jenks optimization converged at
+\begin{equation}
+[1.3863,\;3.0445]\quad\Longrightarrow\quad\mathrm{GVF}=0.8729,
+\end{equation}
+which comfortably exceeds the 0.70 acceptance threshold. Because \emph{DeepSeek-R1} never achieves factual crystallization ($\max P(t)=0.0 < 3.0$) and is excluded under the baseline no-onset protocol from both the $N=33$ baseline and $N=32$ consensus cohorts (Section~\ref{sec:baseline}), this harvest expansion has zero effect on precedence sign testing. Reading the breaks as inclusive upper class limits maps directly to observed coverage: Tier~3 contains domains with $\M_d < 1.3863$ ($\mathrm{Breadth}\times\mathrm{Volume} \le 3$), Tier~2 those with $1.3863 \le \M_d < 3.0445$ ($4 \le \mathrm{Breadth}\times\mathrm{Volume} \le 20$), and Tier~1 those with $\M_d \ge 3.0445$ ($\mathrm{Breadth}\times\mathrm{Volume} \ge 21$) (Figure~\ref{fig:tiers}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figs/fig2_tiers.pdf}
+\caption{Size of the three coverage-prominence tiers in the full harvest of 1{,}239 domains (counts and shares from Table~\ref{tab:tiers}). Class boundaries are obtained from the Jenks breaks $[1.3863,3.0445]$ as described in the text.}
+\label{fig:tiers}
+\end{figure}
+
+\subsection{Tier taxonomy}
+
+Table~\ref{tab:tiers} summarizes the resulting tiers and the continuous weights assigned to them in Section~\ref{sec:weighted}. In the full harvest of 1{,}239 domains, Tier~1 contains 196 domains (15.8\%), Tier~2 contains 445 domains (35.9\%), and Tier~3 contains 598 domains (48.3\%).
+
+\begin{table}[t]
+\centering
+\caption{Coverage-prominence tiers in the full harvest of 1{,}239 domains. Representative outlets are illustrative members of each tier.}
+\label{tab:tiers}
+\small
+\begin{tabular}{@{}clrrp{5.6cm}c@{}}
+\toprule
+Tier & Boundary & Domains & Share & Representative outlets & $w^{\mathrm{cont}}$ \\
+\midrule
+1 & $\M_d \ge 3.0445$ & 196 & 15.8\% & TechCrunch, Economic Times, Yahoo Finance, Wired, Neowin & 1.00 \\
+2 & $1.3863 \le \M_d < 3.0445$ & 445 & 35.9\% & WUSA9, SiliconANGLE, Proactive Investors, NBC regional affiliates & 0.50 \\
+3 & $\M_d < 1.3863$ & 598 & 48.3\% & Jamaica Gleaner, IT Brief NZ, ComicBookMovie, niche digital blogs & 0.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tier~1 comprises large aggregators and high-volume national and regional dailies with broad topical coverage; Tier~2 comprises technology trade press and regional dailies with recurring technology coverage; Tier~3 is the long tail of consumer-technology blogs, single-event publishers and affiliate sites. As noted above, these descriptions are observations about the corpus, not independent judgments of quality.
+
+\subsection{Syndication and regional duplication}
+\label{sec:syndication}
+
+An unexpected property of the harvest is hyper-syndication of identical text across regional domains. In automated event feeds a single corporate announcement or wire dispatch is often picked up by many local affiliate television and radio sites that share a content-management system. Manual inspection of contrast-week harvest samples for several entities (including \emph{Threads}, \emph{Operator} and \emph{Qwen}) found that a substantial share of articles within a 48-hour window around the peak were verbatim reprints from regional sub-syndicates; qualitative audit notes are logged in \path{data_derived/ct_artlist_contrast.csv} but were not systematically quantified across the entire multi-year corpus. Raw volume counts are therefore plausibly inflated by reprint networks. This motivates both tier weighting, which down-weights the long tail where such affiliates concentrate, and the more direct remedy of explicit deduplication (Section~\ref{sec:principles}).
+
+\subsection{Geographic temporal-distortion audit}
+\label{sec:geo}
+
+A competing explanation for citation delays is geographic reporting lag: non-US announcements might need weeks to be translated and syndicated into global feeds. In an exploratory audit of 22 multi-national entities, with publication-date comparisons logged in \path{data_derived/location_distortion_check.csv}, we compared the earliest publication date in the dominant country with the earliest date internationally (Table~\ref{tab:geo} lists a representative subset).
+
+\emph{Column definitions:} ``First domestic'' denotes the earliest observed publication date from a news outlet within the entity's dominant country (for example United States for US entities, Ireland for Kimi). ``First international'' denotes the earliest observed date from an outlet outside the dominant country. The shift $\Delta t_{\mathrm{geo}}$ is zero days for the large majority of audited entities (median $0$ days), and the largest shifts observed in this sample are 5 and 6 days. This audit is based on a single contrast-week harvest rather than exhaustive multi-year global timelines, and covers a limited subset of the full entity roster; because it covers only one week it cannot speak to multi-month lag, and its findings are limited to day-scale timing differences within that week. The audit is not restricted to the testable cohort (for example \emph{Kimi}, \emph{Gemini} and \emph{Manus} are excluded from the sign test; Section~\ref{sec:baseline}).
+
+\begin{table}[t]
+\centering
+\caption{Geographic timing audit for a representative subset of the 22 audited entities. Dates are earliest observed publication dates; parentheses give the country of the publication outlet. US = United States.}
+\label{tab:geo}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{threeparttable}
+\begin{tabular}{@{}lllcccl@{}}
+\toprule
+Entity & Dominant country & Dom.\ \% & First domestic & First international & $\Delta t_{\mathrm{geo}}$ & Conc. \\
+\midrule
+Cursor & US & 61.1 & 2025-06-09 (US) & 2025-06-09 (India) & 0 d & High \\
+Apple Vision Pro & US & 64.0 & 2026-05-11 (US) & 2026-05-11 (S.\ Korea) & 0 d & High \\
+Threads & US & 68.0 & 2024-07-08 (US) & 2024-07-08 (Australia) & 0 d & High \\
+Gemini & US & 56.0 & 2024-03-25 (US) & 2024-03-25 (Australia) & 0 d & Medium \\
+Grok & US & 56.0 & 2023-11-27 (US) & 2023-11-27 (India) & 0 d & Medium \\
+Sora & US & 50.0 & 2025-03-10 (US) & 2025-03-11 (Pakistan) & 1 d & Low \\
+Manus & US & 50.0 & 2025-11-25 (US) & 2025-11-30 (Ireland) & 5 d & Low \\
+Kimi\tnote{*} & Ireland / China & 50.0 & 2026-03-16 (Ireland) & 2026-03-22 (US) & 6 d & Low \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item[*] For Kimi, the harvest is equally split between Ireland and the United States (50\% each); Ireland is treated as domestic by chronological first-appearance in the harvest.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+% ------------------------------------------------------------------ 4
+\section{Precedence Testing and Independent Baseline Replication}
+\label{sec:precedence}
+
+\subsection{Precedence mechanics}
+
+Both signals are discretized on a weekly timeline indexed by $t$.
+
+\paragraph{Citation ramp.} The ramp date of entity $e$ is the earliest week in which weekly volume reaches a proportional threshold of its peak, subject to a noise floor:
+\begin{equation}
+\tramp^{(e)}=\min\Bigl\{t:\;C_e(t)\ge\max\bigl(\theta\cdot\max_{\tau}C_e(\tau),\;\Cfloor\bigr)\Bigr\},
+\label{eq:ramp}
+\end{equation}
+with $\theta=0.10$ and $\Cfloor=3$ articles in the primary specification.
+
+\paragraph{Perception onset.} Onset is the earliest model-checkpoint date at which the factual-knowledge score $P_e(t)\in[0,4]$ reaches the qualification threshold,
+\begin{equation}
+\tonset^{(e)}=\min\{t:\;P_e(t)\ge P_{\mathrm{thr}}\},\qquad P_{\mathrm{thr}}=3.0.
+\end{equation}
+
+\paragraph{Lead time.} $\Delta t_e=\tonset^{(e)}-\tramp^{(e)}$. A positive value means the citation ramp precedes perception (precedence holds), a negative value means perception leads (inversion), and zero is synchronous onset.
+
+\paragraph{Significance.} Under the null hypothesis that ramps and onsets are temporally uncoupled, the probability of precedence is $\pi=0.5$. For $N$ testable entities with $k$ positive concordances (ties dropped), we use the exact two-sided binomial test,
+\begin{equation}
+p=\min\Bigl\{1,\;2\sum_{i=0}^{\min(k,N-k)}\binom{N}{i}2^{-N}\Bigr\}.
+\end{equation}
+
+\subsection{Independent bit-for-bit replication}
+\label{sec:baseline}
+
+As a prerequisite to testing weighted models, we built an automated verification suite (\path{scripts/reproduce_baseline.py}) that regenerates the published baseline from frozen raw inputs (\path{inputs_frozen/ct_results_v1_frozen.csv} and \path{inputs_frozen/pt_pilot_results.csv}).
+
+\paragraph{Cohort exclusion protocol.} Of 50 technology entities on the master roster, 17 are excluded under the validated baseline protocol. Ten fail the query-precision audit (query ambiguity or homonym pollution, with human-audited precision below 70\%): DBRX, Kimi, Ideogram, Lovable, Gemini (the Google model), Dream Machine, Liquid AI, Mamba, Operator and vLLM. Seven never reach factual crystallization ($\max_t P(t)<3$ along the evaluated OpenAI model ladder): OpenAI o1, OpenAI o3, DeepSeek, DeepSeek-R1, Manus, World Labs and Bolt.new. This leaves $N=33$ testable entities.
+
+\paragraph{Replication.} The pipeline reproduced the published single-run result exactly:
+\begin{center}
+\begin{minipage}{0.92\textwidth}
+\footnotesize
+\begin{verbatim}
+BASELINE REPRODUCTION ASSERTION:
+  - Testable Cohort: N = 33 entities
+  - Concordance: 28 / 33 (84.85%)
+  - Median Lead Time: +83.0 days
+  - Exact Two-Sided Sign Test p-value: 6.6198e-05 (PASS)
+  - Invariance under Floor: Floor=3 -> 28/33; Floor=5 -> 28/33 (PASS)
+\end{verbatim}
+\end{minipage}
+\end{center}
+In the multi-run consensus specification ($N=32$; \emph{Windsurf} is additionally excluded because its mean consensus score of $2.67$ is below $3.0$) it reproduced $27/32$ (84.4\%), median lead $+89$ days, $p=1.13\times10^{-4}$.
+
+% ------------------------------------------------------------------ 5
+\section{Source-Weighted Precedence}
+\label{sec:weighted}
+
+To test whether prominence matters, the raw weekly count is replaced by the tier-weighted series
+\begin{equation}
+C_{\mathrm{w},e}(t)=\sum_{k=1}^{3}w_k\,C_{k,e}(t)=\bw^{\top}\bC_e(t),
+\label{eq:weighted}
+\end{equation}
+where $\bC_e(t)=[C_{1,e}(t),C_{2,e}(t),C_{3,e}(t)]^{\top}$ holds the weekly article counts in Tiers~1--3 and $\bw=[w_1,w_2,w_3]^{\top}$ is the weight vector. The ramp rule~\eqref{eq:ramp} is applied to $C_{\mathrm{w},e}$ in place of $C_e$. We consider two regimes:
+\begin{itemize}
+  \item \textbf{Continuous tier weighting:} $\bw_{\mathrm{cont}}=[1.00,\,0.50,\,0.25]^{\top}$, giving full weight to Tier~1, half to Tier~2 and a quarter to the long tail.
+  \item \textbf{Binary filtering:} Tier~1 only, $\bw=[1,0,0]^{\top}$; or Tiers~1+2, $\bw=[1,1,0]^{\top}$, which removes the long tail entirely.
+\end{itemize}
+Setting $\bw=\bm{1}=[1,1,1]^{\top}$ recovers the raw series, a fact used in Section~\ref{sec:identity}.
+
+% ------------------------------------------------------------------ 6
+\section{Single-Week Impulse Truncation: A Diagnostic}
+\label{sec:impulse}
+
+\subsection{The empirical paradox}
+
+Applied to the empirical data, the weighted model appeared to destroy the precedence signal (Table~\ref{tab:paradox}, Figure~\ref{fig:conc}).
+
+\begin{table}[t]
+\centering
+\caption{Precedence statistics under the raw baseline and the withdrawn impulse-artifact specifications. $N$ is the cohort size; concordance counts entities with $\Delta t>0$. $p$ is the exact two-sided binomial sign-test value; the 95\% interval is the exact Clopper--Pearson interval~\cite{clopper1934}. All weighted and binary specifications are pipeline artifacts of single-week impulse truncation and are formally withdrawn.}
+\label{tab:paradox}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Specification & Status & Concordance & Rate & 95\% CI & Median lead & $p$ \\
+\midrule
+Raw baseline ($N=33$) & Valid baseline & 28/33 & 84.8\% & [68.1, 94.9] & $+83$ d & $6.62\times10^{-5}$ \\
+Weighted, $\bw_{\mathrm{cont}}$ ($N=33$) & Artifact (withdrawn) & 13/33 & 39.4\% & [22.9, 57.9] & $-51$ d & 0.296 \\
+Raw consensus ($N=32$) & Valid baseline & 27/32 & 84.4\% & [67.2, 94.7] & $+89$ d & $1.13\times10^{-4}$ \\
+Weighted consensus ($N=32$) & Artifact (withdrawn) & 12/32 & 37.5\% & [21.1, 56.3] & $-51$ d & 0.215 \\
+Binary: Tier~1 only ($N=32$) & Artifact (withdrawn) & 12/32 & 37.5\% & [21.1, 56.3] & $-51$ d & 0.215 \\
+Binary: Tiers~1+2 ($N=32$) & Artifact (withdrawn) & 12/32 & 37.5\% & [21.1, 56.3] & $-51$ d & 0.215 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figs/fig4_concordance.pdf}
+\caption{Concordance rate (share of entities with $\Delta t>0$) with exact 95\% Clopper--Pearson intervals. Green bars represent valid baseline specifications; red cross-hatched bars denote the withdrawn single-week impulse artifacts ($13/33$ and $12/32$). The three weighted/binary specifications on the $N=32$ cohort produced identical statistics (Table~\ref{tab:paradox}) and are collapsed into one bar.}
+\label{fig:conc}
+\end{figure}
+
+Moreover, an exhaustive $4\times4$ sensitivity grid sweeping $w_2\in[0.25,1.0]$ and $w_3\in[0.0,0.5]$ returned \emph{identical} results ($13/33$, $-51$ days, $p=0.296$) in all 16 cells. This invariance was initially read as support for the diffuse-ingestion hypothesis $H_{\mathrm{Diff}}$: early knowledge signals might live exclusively in long-tail media, with institutional coverage arriving only after onset.
+
+\subsection{Diagnostic investigation}
+
+During review in October 2026, Mohan~Das asked the decisive question: why would 16 materially different weightings yield mathematically identical results? A line-by-line audit of the pipeline (\path{merge_source_data.py}, \path{scripts/apply_weights.py} and \path{data_derived/ct_results_weighted.csv}) established three facts.
+\begin{enumerate}
+  \item \textbf{Sparse harvest.} Because of API rate limits, article-level domain metadata had been harvested \emph{only for each entity's single peak-citation week}, not across the full observation timeline.
+  \item \textbf{Zero-fill default.} In \path{scripts/apply_weights.py} (lines 197--227), unharvested weeks were not imputed or flagged as missing but assigned zero:
+\begin{center}
+\begin{minipage}{0.9\textwidth}
+\footnotesize
+\begin{verbatim}
+# scripts/apply_weights.py
+weekly_weighted_count = wa.get("weighted_count", 0.0)
+\end{verbatim}
+\end{minipage}
+\end{center}
+  \item \textbf{Single-point support.} Of the 6{,}570 entity--week records in \path{data_derived/ct_results_weighted.csv} (50 entities spanning 74 to 184 weeks, with a mean of 131.4 weeks per entity), \emph{exactly 50 had non-zero weighted counts}: one per entity, at its peak-citation week.
+\end{enumerate}
+
+\subsection{Why the ramp collapses}
+
+Let $C_e(t)$ be the true longitudinal series on $t\in\{1,\dots,T\}$ with peak week $\tpeak^{(e)}=\argmax_t C_e(t)$ (assumed unique, or resolved by a fixed tie-break). If domain breakdown is available only at $\tpeak$ and other weeks are zero-filled, the observed weighted series is a scaled unit impulse (Kronecker delta) at the peak:
+\begin{equation}
+C_{\mathrm{obs},e}(t)=\kappa_e\,\mathbb{1}[t=\tpeak^{(e)}],\qquad \kappa_e=\bw^{\top}\bC_e(\tpeak^{(e)}).
+\end{equation}
+
+\begin{proposition}[Ramp collapse]
+\label{prop:collapse}
+Let $\theta\in(0,1]$, $\Cfloor>0$ and $\kappa_e>0$. Then the ramp rule~\eqref{eq:ramp} applied to $C_{\mathrm{obs},e}$ is defined if and only if $\kappa_e\ge\Cfloor$, and in that case $\tramp^{(e)}=\tpeak^{(e)}$.
+\end{proposition}
+\begin{proof}
+For $t\neq\tpeak$ we have $C_{\mathrm{obs},e}(t)=0<\Cfloor\le\max(\theta\max_\tau C_{\mathrm{obs},e}(\tau),\Cfloor)$, so the condition in~\eqref{eq:ramp} fails at every such week. At $t=\tpeak$, $\max_\tau C_{\mathrm{obs},e}(\tau)=\kappa_e$, so the condition reads $\kappa_e\ge\max(\theta\kappa_e,\Cfloor)$. Since $\theta\le1$ and $\kappa_e>0$, $\kappa_e\ge\theta\kappa_e$ holds; hence the condition holds exactly when $\kappa_e\ge\Cfloor$. If it holds, $\tpeak$ is the only qualifying week and therefore the minimum. If it fails, no week qualifies and the ramp is undefined.
+\end{proof}
+
+\begin{corollary}[Invariance to weights and threshold]
+\label{cor:invariance}
+Whenever the ramp is defined, $\tramp^{(e)}=\tpeak^{(e)}$ for every weight vector $\bw$ and every $\theta\in(0,1]$. Consequently the weighted lead time is $\Delta t_{\mathrm{w},e}=\tonset^{(e)}-\tpeak^{(e)}$, and the concordance is the share of entities whose perception onset falls after their citation peak.
+\end{corollary}
+
+The weights influence only the scalar $\kappa_e$, which matters solely through the floor condition $\kappa_e\ge\Cfloor$. In all reported specifications the cohort size was unchanged by this condition (Table~\ref{tab:paradox}), so the weights had no effect on the output whatsoever. 
+
+\paragraph{Empirical confirmation of Corollary~\ref{cor:invariance}.} To test this analytical prediction directly, we evaluated the unweighted baseline pipeline on frozen inputs with $\tpeak$ substituted in place of $\tramp$ for all 33 testable entities. The test yielded exactly \textbf{13/33 concordance (39.4\%)}, a median lead time of \textbf{$-51$ days}, and exact sign-test \textbf{$p = 0.296$}, replicating the weighted pipeline output bit-for-bit and empirically confirming that the weighted pipeline was evaluating peak date against perception onset.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig3_impulse.pdf}
+\caption{\textbf{Synthetic illustration} of impulse truncation (simulated Poisson counts, not study data). (a)~With the full series, the ramp rule fires at $\tramp$ well before the peak, here before perception onset, so precedence holds. (b)~When only the peak week carries data and other weeks are zero-filled, the ramp coincides with the peak, here after onset, so the same entity appears to show inversion.}
+\label{fig:impulse}
+\end{figure}
+
+\subsection{Interpreting the artifacts}
+
+The proposition accounts for both anomalies.
+\begin{enumerate}
+  \item \emph{Invariance across the 16 sweep cells.} Varying $w_2$ and $w_3$ changes only $\kappa_e$; it cannot move the minimizing week, which is locked to $\tpeak$.
+  \item \emph{Collapse to $-51$ days.} The pipeline was not asking whether a citation \emph{ramp} preceded perception; it was asking whether the \emph{peak of media attention} preceded perception onset. For entities such as Cursor (raw lead $+48$ d, weighted $-379$ d), ElevenLabs (raw $+244$ d, weighted $-771$ d) and Ollama (raw $+40$ d, weighted $-730$ d), the raw ramp correctly precedes onset, but the weighted ramp is forced to the peak-citation week by the impulse truncation, placing it months \emph{after} onset and flipping the sign. These entity-level figures are in \path{data_derived/precedence_comparison.csv}.
+\end{enumerate}
+The apparent attenuation of precedence and the associated diffuse-ingestion hypothesis were therefore not findings about information diffusion; they were computational artifacts of single-week impulse truncation. A broader lesson is that a result which is exactly invariant to parameters that ought to matter is a warning sign about the pipeline, not evidence of robustness.
+
+% ------------------------------------------------------------------ 7
+\section{The \texorpdfstring{$(1,1,1)$}{(1,1,1)} Identity Diagnostic}
+\label{sec:identity}
+
+\subsection{Principle}
+
+\begin{definition}[Identity diagnostic]
+A weighted precedence pipeline is said to satisfy the $(1,1,1)$ identity if, for $\bw=\bm{1}$, it reproduces the unweighted pipeline's series and every derived statistic.
+\end{definition}
+For any valid weighting architecture, $\bw=\bm{1}$ must give $C_{\mathrm{w}}(t)=\sum_{k=1}^{3}C_k(t)=C_{\mathrm{raw}}(t)$, and therefore
+\begin{equation}
+\bw=\bm{1}\;\Longrightarrow\;
+\begin{cases}
+\text{Concordance}(\bm{1})=28/33,\\
+\text{Median lead}(\bm{1})=+83\ \text{days},\\
+p(\bm{1})=6.62\times10^{-5},
+\end{cases}
+\end{equation}
+that is, the same numbers as the raw baseline. The test is mandatory because the unit-weight pipeline has a known correct answer even when the weighted pipeline does not.
+
+\begin{algorithm}[t]
+\caption{$(1,1,1)$ identity assertion}
+\label{alg:identity}
+\begin{algorithmic}[1]
+\Require raw weekly series $\{C_e(t)\}$, per-tier series $\{C_{k,e}(t)\}_{k=1}^{3}$, onsets $\{\tonset^{(e)}\}$, ramp parameters $(\theta,\Cfloor)$
+\Ensure \textsc{Pass}, or \textsc{Halt} with the failing entities
+\State $C^{\bm{1}}_e(t)\gets\sum_{k=1}^{3}C_{k,e}(t)$ for every entity $e$ and week $t$
+\If{$\max_{e,t}\bigl|C^{\bm{1}}_e(t)-C_e(t)\bigr|\neq0$} \State \Return \textsc{Halt} (series mismatch) \EndIf
+\State compute $\tramp^{\bm{1}}$ and $\tramp^{\mathrm{raw}}$ with Eq.~\eqref{eq:ramp}
+\State $\mathcal{F}\gets\{e:\tramp^{\bm{1}}(e)\neq\tramp^{\mathrm{raw}}(e)\}$
+\If{$\mathcal{F}\neq\emptyset$} \State \Return \textsc{Halt} ($\mathcal{F}$) \EndIf
+\State compare concordance, median lead and $p$ between the two pipelines
+\State \Return \textsc{Pass}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Empirical falsification}
+
+We integrated \path{check_weights_111_equivalence()} into \path{scripts/reproduce_baseline.py} (Algorithm~\ref{alg:identity}). Run against the un-imputed dataset, it failed immediately:
+\begin{center}
+\begin{minipage}{0.97\textwidth}
+\footnotesize
+\begin{verbatim}
+CHECK WEIGHTS (1, 1, 1) EQUIVALENCE TEST:
+  - Raw Baseline Result: 28 / 33 (84.8%), Median Lead = +83 days, p = 6.62e-05
+  - Under W = (1, 1, 1): 13 / 33 (39.4%), Median Lead = -51 days, p = 0.296
+  - Mismatched Ramp Dates: 22 of 33 testable entities (66.7% failure)
+  - DIAGNOSTIC VERDICT: Identity Test FAILED.
+  - ROOT CAUSE: Time-series support collapse. Series non-zero only at peak week.
+\end{verbatim}
+\end{minipage}
+\end{center}
+Only 11 of 33 entities had matching ramp dates under $\bw=\bm{1}$. By Proposition~\ref{prop:collapse} these are necessarily the entities whose raw ramp week already coincided with their peak week; for the other 22 the ramp was forced later, to the peak-citation week, in some cases by more than two years.
+
+\subsection{Scope and limits of the diagnostic}
+
+The identity test is a \emph{necessary} condition, not a sufficient one. A failure is decisive evidence of a defect, as here. A pass shows that the weighting machinery is consistent with the unweighted pipeline at one point of the weight space; it does not validate the tier assignments, the choice of weights or the harvest design. The test is nevertheless cheap, requires no ground truth beyond the existing baseline, and detects a class of errors (support collapse, silent zero-fill, mismatched time grids) that parameter sweeps cannot, since a sweep over a broken pipeline can be perfectly stable.
+
+% ------------------------------------------------------------------ 8
+\section{Transparency and Formal Withdrawal Protocol}
+\label{sec:withdrawal}
+
+After the impulse-truncation failure was confirmed on 5 October 2026, the author and Mohan~Das instituted the following research-integrity protocol.
+\begin{enumerate}
+  \item \textbf{Withdrawal notice.} A formal notice (\path{docs/withdrawal_notice_2026-10-05.md} in the repository) withdraws all weighted precedence statistics ($13/33$, $12/32$, $-51$ days, $p=0.296$), all 16-cell parameter sweeps and the speculative diffuse-ingestion hypothesis.
+  \item \textbf{Preserved history.} No repository history was purged. All commits from \texttt{ff7e57f} onward remain archived, and non-destructive advisory banners were prepended to historical working drafts.
+  \item \textbf{Execution guards.} A \texttt{WITHDRAWN = True} guard was added to the four weighted-analysis scripts (\path{apply_weights.py}, \path{precedence_test_weighted.py}, \path{sensitivity_analysis.py}, \path{run_production_pipeline.py}) to prevent inadvertent regeneration or dissemination of the truncated metrics.
+  \item \textbf{Separation of papers.} The collaborators agreed to uncouple the projects: Mohan~Das continues with the published Two-Clock baseline, while this paper documents the tiering taxonomy, the impulse-fragility mechanism and the diagnostic standard.
+  \item \textbf{Pre-SSRN review.} This manuscript is deposited on Zenodo (see the title page). It was shared with Mohan~Das for review of the contribution descriptions (CRediT), authorship framing and methodological accuracy, and received formal approval on 5~December~2026 prior to SSRN submission.
+\end{enumerate}
+
+% ------------------------------------------------------------------ 9
+\section{Design Principles for Web-Scale Precedence Analysis}
+\label{sec:principles}
+
+\paragraph{Principle 1: full-timeline longitudinal harvesting.} Domain metadata must not be harvested via single-week snapshots. For a source-weighted ramp, article-level provenance must be collected for every interval $t\in\{1,\dots,T\}$. If rate limits prevent this, unharvested intervals are \emph{censored} observations, not zeros, and must be excluded from ramp detection or handled with an explicit missing-data model~\cite{littlerubin2019}; they must never be zero-imputed.
+
+\paragraph{Principle 2: impulse-resistant ramp thresholds.} A threshold proportional to the historical maximum, $\theta\max_\tau C(\tau)$, is hypersensitive to isolated media shocks such as viral announcements. We recommend a winsorized~\cite{dixon1960} or rolling-median reference:
+\begin{equation}
+C_{\mathrm{thr}}=\max\bigl(\theta\,\hat q_{0.95}(\{C(\tau)\}_{\tau=1}^{T}),\;\Cfloor\bigr),
+\end{equation}
+where $\hat q_{0.95}$ is the empirical 95th percentile, equivalently the maximum of the series after winsorizing at that level. This bounds the influence of isolated spikes so that the denominator reflects sustained reporting capacity. The percentile trades sensitivity against stability and should be reported with a sensitivity sweep.
+
+\paragraph{Principle 3: mandatory identity assertion.} Every weighted bibliometric pipeline must assert
+\begin{equation}
+\bigl\|\bC_{\bw=\bm{1}}(t)-\bC_{\mathrm{raw}}(t)\bigr\|_\infty=0
+\end{equation}
+and the equality of the derived ramp dates (Algorithm~\ref{alg:identity}), and must halt before producing any downstream inference if either fails. Because counts are integers, no numerical tolerance is needed.
+
+\paragraph{Principle 4: leave-one-entity-out tiers.} Tier boundaries in this study were computed on the aggregate corpus, so high-volume entities may influence the classification of the domains that cover them. Future pipelines should compute thresholds with each entity held out,
+\begin{equation}
+\mathrm{Thresholds}_{-e}=\mathrm{Jenks}\bigl(\{\M_{d,-e}\}_{d=1}^{D}\bigr),
+\end{equation}
+and report whether the boundaries and each domain's tier are stable across iterations, which would indicate that tiers reflect global source properties rather than single-entity artifacts.
+
+\paragraph{Principle 5: syndication-aware deduplication.} As documented in Section~\ref{sec:syndication}, manual inspection of contrast-week harvest samples found a qualitatively substantial share of verbatim reprints from regional sub-syndicates within short publication windows, though the full extent across the multi-year corpus was not systematically quantified. Future pipelines should consolidate near-duplicate stories by text-hash or title-similarity clustering, for instance MinHash with LSH~\cite{broder1997,indyk1998}, \emph{before} computing both volume weights and the metric $\M_d$, since $\mathrm{Volume}_d$ otherwise counts automated reprints.
+
+% ------------------------------------------------------------------ 10
+\section{Limitations}
+\label{sec:limits}
+
+\paragraph{No valid weighted result.} The central question, whether authority modulates precedence, is unanswered here. The paper's contribution is the framework, the reproduction and the diagnostic.
+
+\paragraph{Construct validity of the tiers.} $\M_d$ measures breadth and volume of coverage of the 50 tracked entities, not editorial quality. Outlets with substantial editorial standing can fall in lower tiers and aggregators can rank at the top, and syndicated copies inflate volume. Tier labels should be read operationally. Validation against independent authority measures is future work.
+
+\paragraph{Checkpoint granularity.} Weekly citation data have 7-day resolution, but perception is observed at discrete checkpoints spaced months apart (\texttt{gpt-4-0613}, \texttt{gpt-4o-2024-05-13}, \texttt{gpt-4o-2024-11-20}, \texttt{gpt-4.1-2025-04-14}, \texttt{gpt-5.2}). Onset dates are therefore coarse, which suffices for multi-month sign testing but not for fine timing. The ladder is also a single model family, so generalization to other model families is untested.
+
+\paragraph{Statistical assumptions.} The sign test treats entities as independent and uses only the direction of $\Delta t$. Entities share model checkpoints and news cycles, and magnitude information is discarded. Cohort selection (17 of 50 entities excluded) may also affect generalization.
+
+\paragraph{Event-registry coverage.} GDELT predominantly captures digital publications indexed by automated web crawlers. As documented in computational event-database evaluations~\cite{leetaru2013,kwak2014}, crawler-based event indexes may under-represent non-English reporting and local print-origin media in emerging markets; this is a structural property of the GDELT index and a plausible source of coverage bias in the domain corpus, though its magnitude relative to this specific entity set has not been independently quantified here.
+
+\paragraph{Discrete metric.} Because $\mathrm{Breadth}\times\mathrm{Volume}$ takes integer values with heavy ties at low values, Jenks breaks are sensitive to ties and to the harvest composition. The breaks we report are specific to this corpus.
+
+% ------------------------------------------------------------------ 11
+\section{Future Work and Conclusion}
+
+The immediate next step is a rate-limited longitudinal harvest of the complete weekly domain distribution for all 50 entities across each entity's full observation window (74--184 weeks), using open GDELT endpoints. The source-tiering model should then be re-applied to the continuous dataset, with the identity assertion enforced and with the hypotheses, weight vectors and thresholds fixed in advance in a preregistered analysis plan~\cite{nosek2018}. Only such a design can distinguish $H_{\mathrm{Inst}}$, $H_{\mathrm{Diff}}$ and $H_0$.
+
+This paper has shown that a headline precedence collapse was an artifact of single-week harvesting combined with a proportional ramp rule, has proved why the artifact is invariant to the weights, and has offered a simple necessary-condition test and five design principles for preventing the same failure elsewhere. Reproducing a baseline exactly, before modifying it, is what made the defect visible.
+
+% ------------------------------------------------------------------ declarations
+\section*{Declarations}
+
+\paragraph{Author contributions (CRediT~\cite{casrai2020}).}
+\textbf{Prem Sargara:} Conceptualization (independent conception of the source-tiering and authority-weighting extension, which is not part of Mohan~Das's original experimental design); Methodology (formulation of the $\log(\mathrm{Breadth}\times\mathrm{Volume}+1)$ metric, Jenks natural-breaks boundary optimization, tier weighting operators, and the $(1,1,1)$ identity test); Software (pipeline implementation, baseline reproduction suite, and diagnostic tooling, developed with AI programming assistance and verified by the author); Formal analysis (independent baseline replication, precedence testing, impulse-truncation diagnosis, mathematical proof of ramp collapse); Writing -- original draft; Writing -- review \& editing.
+\textbf{Viveka Mohan Das:} Conceptualization (the original Two-Clock Model experimental design and perception-gap formulation, constituting the frozen baseline inputs and experimental framework on which this extension builds); Resources / Data curation (the baseline experimental data, frozen input citation series, and precision-audit datasets); Validation (the audit and review that identified the single-week impulse truncation, including the decisive diagnostic question of Section~\ref{sec:impulse}).
+
+\paragraph{Competing interests.} The author declares no financial, personal or professional competing interests that could have influenced the design, execution or reporting of this research.
+
+\paragraph{Funding.} This research received no external grant or institutional funding. All computational resources were provided by the author.
+
+\paragraph{Declaration of generative AI and AI-assisted technologies.} AI coding assistants and agentic tools were used for pipeline development and editorial help: Google Antigravity, Claude (Anthropic), and models run through OpenCode (MiMo V2.5 and DeepSeek V4 Flash). \emph{Code development}: the data-processing, natural-breaks clustering, baseline replication, and analytical scripts (\path{scripts/build_tier_map.py}, \path{apply_weights.py}, \path{reproduce_baseline.py}, and related tooling) were drafted with AI programming assistance and subsequently reviewed, debugged, and verified by the author; the analytical logic, parameter choices, and interpretation of results remain the author's own. \emph{Writing}: initial text drafts of Sections~1, 2, 5, and 9 were generated with AI assistance from author-supplied outlines and notes; Sections~3, 4, 6, 7, 8, and the mathematical proofs were drafted, rewritten, or substantially revised by the author. \emph{Figures}: publication figures were produced using Matplotlib scripts drafted with AI assistance and verified by the author. AI tools were not used for independent scientific decision-making, hypothesis formulation, or autonomous interpretation of empirical outcomes; all analytical workflows, diagnostic logic, mathematical proofs, and final interpretations were conducted or verified directly by the author, who assumes sole scientific responsibility for the manuscript.
+
+\paragraph{Acknowledgments.} The author thanks Viveka Mohan Das (AISearch Global) for the Two-Clock Model, the frozen baseline inputs, and the audit that exposed the failure documented here.
+
+\paragraph{Data and code availability.} In line with the FAIR principles~\cite{wilkinson2016}, the frozen Two-Clock baseline inputs, precision-audit logs and perception scores of Mohan~Das are permanently archived on Zenodo (\href{https://doi.org/10.5281/zenodo.21532575}{doi:10.5281/zenodo.21532575}; version~2: \href{https://doi.org/10.5281/zenodo.22970684}{doi:10.5281/zenodo.22970684}) under CC-BY-4.0. The dataset and Python pipeline developed in this study, including the 1{,}239-domain tier map, baseline verification scripts, Jenks clustering code and the $(1,1,1)$ equivalence test, are archived at \href{https://doi.org/10.5281/zenodo.21532574}{doi:10.5281/zenodo.21532574} and openly available at \url{https://github.com/PREMRAJESH/two-clock-source-tiering} under the MIT License.
+
+% ------------------------------------------------------------------ references
+\begin{thebibliography}{99}
+\small
+
+\bibitem{mohandas2026} Mohan Das, V. (2026). \emph{The Two-Clock Model: Structural Presence and AI Perception of Technology Entities} (Version~2). Zenodo. \url{https://doi.org/10.5281/zenodo.22970684}
+
+\bibitem{jenks1967} Jenks, G. F. (1967). The data model concept in statistical mapping. \emph{International Yearbook of Cartography}, 7, 186--190.
+
+\bibitem{leetaru2013} Leetaru, K., \& Schrodt, P. A. (2013). GDELT: Global data on events, language, and tone, 1979--2012. \emph{International Studies Association Annual Conference}, San Francisco, CA.
+
+\bibitem{kwak2014} Kwak, H., \& An, J. (2014). A first look at global news coverage of disasters by using the GDELT dataset. In \emph{Social Informatics (SocInfo 2014)}, Lecture Notes in Computer Science (Vol.~8851, pp.~300--308). Springer. \url{https://doi.org/10.1007/978-3-319-13734-6_22}
+
+\bibitem{rogers2003} Rogers, E. M. (2003). \emph{Diffusion of Innovations} (5th ed.). Free Press.
+
+\bibitem{hirsch2005} Hirsch, J. E. (2005). An index to quantify an individual's scientific research output. \emph{Proceedings of the National Academy of Sciences}, 102(46), 16569--16572.
+
+\bibitem{page1999} Page, L., Brin, S., Motwani, R., \& Winograd, T. (1999). \emph{The PageRank Citation Ranking: Bringing Order to the Web}. Stanford InfoLab Technical Report.
+
+\bibitem{casrai2020} CASRAI (2020). CRediT -- Contributor Roles Taxonomy. \url{https://casrai.org/credit/}
+
+\bibitem{wilkinson2016} Wilkinson, M. D., et al. (2016). The FAIR Guiding Principles for scientific data management and stewardship. \emph{Scientific Data}, 3, 160018. \url{https://doi.org/10.1038/sdata.2016.18}
+
+\bibitem{garfield2006} Garfield, E. (2006). The history and meaning of the journal impact factor. \emph{JAMA}, 295(1), 90--93.
+
+\bibitem{bergstrom2007} Bergstrom, C. T. (2007). Eigenfactor: Measuring the value and prestige of scholarly journals. \emph{College \& Research Libraries News}, 68(5), 314--316.
+
+\bibitem{fisher1958} Fisher, W. D. (1958). On grouping for maximum homogeneity. \emph{Journal of the American Statistical Association}, 53(284), 789--798.
+
+\bibitem{wang2011} Wang, H., \& Song, M. (2011). Ckmeans.1d.dp: Optimal $k$-means clustering in one dimension by dynamic programming. \emph{The R Journal}, 3(2), 29--33.
+
+\bibitem{broder1997} Broder, A. Z. (1997). On the resemblance and containment of documents. In \emph{Proceedings of Compression and Complexity of Sequences}, 21--29. IEEE.
+
+\bibitem{indyk1998} Indyk, P., \& Motwani, R. (1998). Approximate nearest neighbors: Towards removing the curse of dimensionality. In \emph{Proceedings of the 30th ACM Symposium on Theory of Computing}, 604--613.
+
+\bibitem{peng2011} Peng, R. D. (2011). Reproducible research in computational science. \emph{Science}, 334(6060), 1226--1227.
+
+\bibitem{sandve2013} Sandve, G. K., Nekrutenko, A., Taylor, J., \& Hovig, E. (2013). Ten simple rules for reproducible computational research. \emph{PLoS Computational Biology}, 9(10), e1003285.
+
+\bibitem{chen1998} Chen, T. Y., Cheung, S. C., \& Yiu, S. M. (1998). \emph{Metamorphic Testing: A New Approach for Generating Next Test Cases}. Technical Report HKUST-CS98-01, Hong Kong University of Science and Technology.
+
+\bibitem{clopper1934} Clopper, C. J., \& Pearson, E. S. (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. \emph{Biometrika}, 26(4), 404--413.
+
+\bibitem{littlerubin2019} Little, R. J. A., \& Rubin, D. B. (2019). \emph{Statistical Analysis with Missing Data} (3rd ed.). Wiley.
+
+\bibitem{dixon1960} Dixon, W. J. (1960). Simplified estimation from censored normal samples. \emph{Annals of Mathematical Statistics}, 31(2), 385--391.
+
+\bibitem{nosek2018} Nosek, B. A., Ebersole, C. R., DeHaven, A. C., \& Mellor, D. T. (2018). The preregistration revolution. \emph{Proceedings of the National Academy of Sciences}, 115(11), 2600--2606.
+
+\end{thebibliography}
+
+\end{document}
