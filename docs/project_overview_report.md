@@ -1,7 +1,7 @@
 # Master Project Overview, Historical Audit & Technical Reference Manual
 
 **Paper Reference (Foundational Baseline):** *"The Two-Clock Model: Structural Presence and AI Perception of Technology Entities"* (Mohan Das, 2026, Zenodo DOI [10.5281/zenodo.21532575](https://doi.org/10.5281/zenodo.21532575); Version 2 DOI [10.5281/zenodo.22970684](https://doi.org/10.5281/zenodo.22970684))  
-**Research Contribution (Standalone Paper):** *"Empirical Source Tiering and Impulse Dynamics in Web-Scale Citation Precedence: A Methodological Framework and Diagnostic Identity Analysis"* (Sargara, 2026; Concept DOI [10.5281/zenodo.21532574](https://doi.org/10.5281/zenodo.21532574))  
+**Research Contribution (Standalone Paper):** *"Domain Coverage Prominence and Citation Ramp Collapse: A Diagnostic Study of Source-Weighted Precedence in AI Perception Research"* (Sargara, 2026; Preprint DOI [10.5281/zenodo.25068658](https://doi.org/10.5281/zenodo.25068658))  
 **Author & Contributor:** Prem Sargara (Independent Researcher; Conceptualization, Software, Formal Analysis, Data Curation, Writing – Original Draft)  
 **Supervision & Foundational Model:** Viveka Mohan Das (AISearch Global, Sydney; Conceptualization, Supervision, Investigation, Writing – Review & Editing)  
 **Repository:** `two-clock-source-tiering/`  
@@ -675,7 +675,7 @@ $$\text{Assertion: } \sum_{i=1}^N \mathbb{I}\left(t_{\text{ramp, weighted}}^{(i)
 1. **Send Final PDF to Viveka Mohan Das:** Share `manuscript.pdf` for formal sign-off on the CRediT author contribution statement and the Section 6.2 quotation (*"asked the decisive question: if all tier weights are set to unity..."*).
 2. **Zenodo DOI Verification:** Confirm both deposit records resolve cleanly:
    * Foundational Two-Clock Model: [`10.5281/zenodo.21532575`](https://doi.org/10.5281/zenodo.21532575)
-   * Source-Tiering Working Paper / Concept: [`10.5281/zenodo.21532574`](https://doi.org/10.5281/zenodo.21532574)
+   * Source-Tiering Preprint: [`10.5281/zenodo.25068658`](https://doi.org/10.5281/zenodo.25068658) (GitHub: [`PREMRAJESH/two-clock-source-tiering`](https://github.com/PREMRAJESH/two-clock-source-tiering))
 3. **Clean-Clone Test:** Verify that cloning the public GitHub repository into a pristine directory executes `python scripts/reproduce_baseline.py` with 100% pass rate.
 4. **SSRN Deposit Policy:** Confirm dual-archiving alignment between SSRN and Zenodo before posting.
 

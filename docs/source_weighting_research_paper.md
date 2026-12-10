@@ -7,7 +7,7 @@ ORCID / Contact: [Repository Profile](https://github.com/PREMRAJESH/two-clock-so
 *In collaboration with and building upon the Two-Clock Model established by Dr. Viveka Mohan Das (AISearch Global)*  
 **Date:** October 2026  
 **Repository:** [two-clock-source-tiering](https://github.com/PREMRAJESH/two-clock-source-tiering)  
-**Permanent Zenodo Archive:** [10.5281/zenodo.21532574](https://doi.org/10.5281/zenodo.21532574)  
+**Preprint Zenodo Archive:** [10.5281/zenodo.25068658](https://doi.org/10.5281/zenodo.25068658)  
 
 ---
 
@@ -513,7 +513,7 @@ This research received no external grant or institutional funding. All computati
 
 ### 10.4 Data and Code Availability
 To guarantee absolute reproducibility under FAIR (Findable, Accessible, Interoperable, Reusable) data standards:
-* **Research Datasets:** All frozen input datasets, precision audit logs, domain tier maps, and diagnostic outputs are permanently archived on **Zenodo** ([DOI: 10.5281/zenodo.21532574](https://doi.org/10.5281/zenodo.21532574)) under the Creative Commons Attribution 4.0 International license ([CC-BY-4.0](file:///d:/two-clock-source-tiering/LICENSE-DATA.md)).
+* **Research Datasets:** The domain tier maps and diagnostic outputs developed in this study are openly available on GitHub ([https://github.com/PREMRAJESH/two-clock-source-tiering](https://github.com/PREMRAJESH/two-clock-source-tiering)) under the Creative Commons Attribution 4.0 International license ([CC-BY-4.0](file:///d:/two-clock-source-tiering/LICENSE-DATA.md)), with the preprint archived on Zenodo ([DOI: 10.5281/zenodo.25068658](https://doi.org/10.5281/zenodo.25068658)).
 * **Source Code:** The complete reproducible Python software pipeline, including baseline verification scripts, Jenks clustering algorithms, and the $(1, 1, 1)$ equivalence test suite, is publicly available on GitHub under the [MIT License](file:///d:/two-clock-source-tiering/LICENSE-CODE.md).
 
 ---

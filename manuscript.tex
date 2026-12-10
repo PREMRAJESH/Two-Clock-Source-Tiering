@@ -66,7 +66,7 @@
 \small ORCID: \href{https://orcid.org/0009-0006-9428-5407}{0009-0006-9428-5407} \textperiodcentered{} Email: \texttt{premrajesh.research@gmail.com}\\[2pt]
 \small Repository: \url{https://github.com/PREMRAJESH/two-clock-source-tiering}\\[6pt]
 \small In collaboration with, and building upon, the Two-Clock Model of Viveka Mohan Das (AISearch Global)\\[2pt]
-\small Preprint \textperiodcentered{} December 2026 \textperiodcentered{} Archived at Zenodo: \href{https://doi.org/10.5281/zenodo.21532574}{doi:10.5281/zenodo.21532574}
+\small Preprint \textperiodcentered{} December 2026 \textperiodcentered{} Archived at Zenodo: \href{https://doi.org/10.5281/zenodo.25068658}{doi:10.5281/zenodo.25068658}
 \end{center}
 \vspace{0.4em}
 
@@ -210,7 +210,7 @@ where $\bar{\M}_{T_k}$ is the mean of tier $k$ and $\bar{\M}$ is the grand mean.
 \end{equation}
 and we regard a partition as acceptable when $\mathrm{GVF}\ge0.70$, a common rule of thumb.
 
-An initial analytical run across 49 entities (3{,}413 article records) identified 1{,}210 unique normalized publishing domains (Jenks breaks $[1.6094, 3.0445]$, $\mathrm{GVF}=0.8606$; Tier~1: 178 [14.7\%], Tier~2: 403 [33.3\%], Tier~3: 629 [52.0\%]). The domain count changed when \emph{DeepSeek-R1} was added to complete the 50-entity harvest: its 250-article harvest cap contributed 29 net-new unique domains not present in the 49-entity run (arising from distinct publisher sources in its peak-citation articles), expanding the corpus to 1{,}239 unique publishing domains across 3{,}663 articles and shifting the lower Jenks break from $1.6094$ to $1.3863$ (the upper break $3.0445$ and the GVF-acceptance threshold are unaffected). The Zenodo record \href{https://doi.org/10.5281/zenodo.21532574}{doi:10.5281/zenodo.21532574} matches this 1{,}239-domain, 3{,}663-article version; the deposited \path{data_derived/domain_tier_map.csv} is the source of the corpus figures reported here. On this full 50-entity corpus of 1{,}239 domains, the Jenks optimization converged at
+An initial analytical run across 49 entities (3{,}413 article records) identified 1{,}210 unique normalized publishing domains (Jenks breaks $[1.6094, 3.0445]$, $\mathrm{GVF}=0.8606$; Tier~1: 178 [14.7\%], Tier~2: 403 [33.3\%], Tier~3: 629 [52.0\%]). The domain count changed when \emph{DeepSeek-R1} was added to complete the 50-entity harvest: its 250-article harvest cap contributed 29 net-new unique domains not present in the 49-entity run (arising from distinct publisher sources in its peak-citation articles), expanding the corpus to 1{,}239 unique publishing domains across 3{,}663 articles and shifting the lower Jenks break from $1.6094$ to $1.3863$ (the upper break $3.0445$ and the GVF-acceptance threshold are unaffected). The GitHub repository (\url{https://github.com/PREMRAJESH/two-clock-source-tiering}) matches this 1{,}239-domain, 3{,}663-article version; the deposited \path{data_derived/domain_tier_map.csv} is the source of the corpus figures reported here. On this full 50-entity corpus of 1{,}239 domains, the Jenks optimization converged at
 \begin{equation}
 [1.3863,\;3.0445]\quad\Longrightarrow\quad\mathrm{GVF}=0.8729,
 \end{equation}
@@ -581,7 +581,7 @@ This paper has shown that a headline precedence collapse was an artifact of sing
 
 \paragraph{Acknowledgments.} The author thanks Viveka Mohan Das (AISearch Global) for the Two-Clock Model, the frozen baseline inputs, and the audit that exposed the failure documented here.
 
-\paragraph{Data and code availability.} In line with the FAIR principles~\cite{wilkinson2016}, the frozen Two-Clock baseline inputs, precision-audit logs and perception scores of Mohan~Das are permanently archived on Zenodo (\href{https://doi.org/10.5281/zenodo.21532575}{doi:10.5281/zenodo.21532575}; version~2: \href{https://doi.org/10.5281/zenodo.22970684}{doi:10.5281/zenodo.22970684}) under CC-BY-4.0. The dataset and Python pipeline developed in this study, including the 1{,}239-domain tier map, baseline verification scripts, Jenks clustering code and the $(1,1,1)$ equivalence test, are archived at \href{https://doi.org/10.5281/zenodo.21532574}{doi:10.5281/zenodo.21532574} and openly available at \url{https://github.com/PREMRAJESH/two-clock-source-tiering} under the MIT License.
+\paragraph{Data and code availability.} In line with the FAIR principles~\cite{wilkinson2016}, the frozen Two-Clock baseline inputs, precision-audit logs and perception scores of Mohan~Das are permanently archived on Zenodo (\href{https://doi.org/10.5281/zenodo.21532575}{doi:10.5281/zenodo.21532575}; version~2: \href{https://doi.org/10.5281/zenodo.22970684}{doi:10.5281/zenodo.22970684}) under CC-BY-4.0. The dataset and Python pipeline developed in this study, including the 1{,}239-domain tier map, baseline verification scripts, Jenks clustering code and the $(1,1,1)$ equivalence test, are openly available at \url{https://github.com/PREMRAJESH/two-clock-source-tiering} under the MIT License.
 
 % ------------------------------------------------------------------ references
 \begin{thebibliography}{99}

@@ -10,7 +10,7 @@
 
 ## 1. Executive Summary & Core Policy Determinations
 
-This policy establishes the formal legal, intellectual property (IP), and distribution framework for releasing the Two-Clock Model working paper on **SSRN (Social Science Research Network)** in tandem with the **Zenodo repository** ([Concept DOI: 10.5281/zenodo.21532574](https://doi.org/10.5281/zenodo.21532574)) and public **GitHub repository**.
+This policy establishes the formal legal, intellectual property (IP), and distribution framework for releasing the source-tiering working paper on **SSRN (Social Science Research Network)** in tandem with the **Zenodo preprint archive** ([DOI: 10.5281/zenodo.25068658](https://doi.org/10.5281/zenodo.25068658)) and public **GitHub repository**.
 
 | Core Dimension | Legal Determination | Operational Directive |
 | :--- | :--- | :--- |
@@ -77,7 +77,7 @@ Under modern scholarly communications standards (COPE and SHERPA/RoMEO framework
 
 ### 4.2 Required Journal Disclosure Wording
 When submitting the manuscript to a peer-reviewed journal, include the following statement in the cover letter:
-> *"An earlier working paper version of this research, reporting initial empirical findings, was posted as a preprint on SSRN (SSRN ID: [INSERT]) and associated data deposited on Zenodo (Concept DOI: [10.5281/zenodo.21532574](https://doi.org/10.5281/zenodo.21532574)). In accordance with your journal's preprint policy, this distribution is non-commercial, non-exclusive, and does not constitute prior formal publication."*
+> *"An earlier working paper version of this research was posted as a preprint on SSRN (SSRN ID: [INSERT]) and archived on Zenodo (DOI: [10.5281/zenodo.25068658](https://doi.org/10.5281/zenodo.25068658)). In accordance with your journal's preprint policy, this distribution is non-commercial, non-exclusive, and does not constitute prior formal publication."*
 
 ### 4.3 Post-Acceptance (Green Open Access) Transition Rules
 Upon formal acceptance by a peer-reviewed journal:
@@ -112,7 +112,7 @@ To ensure unbroken scientific provenance, the multi-platform ecosystem connects 
 
 ### Citation & Cross-Reference Requirements
 1. **In SSRN Abstract / Manuscript Header:**  
-   *"All reproducible data pipelines, classification scripts, and frozen empirical datasets are permanently archived on Zenodo (Concept DOI: [10.5281/zenodo.21532574](https://doi.org/10.5281/zenodo.21532574)) and GitHub (PREMRAJESH/Two-Clock-Source-Tiering)."*
+   *"All reproducible data pipelines, classification scripts, and derived tier maps are openly available on GitHub (PREMRAJESH/Two-Clock-Source-Tiering), with the preprint archived on Zenodo (DOI: [10.5281/zenodo.25068658](https://doi.org/10.5281/zenodo.25068658))."*
 2. **In Zenodo Metadata:**  
    Add the SSRN working paper URL under `Related identifiers` as relation type `IsSupplementTo`.
 
@@ -138,6 +138,6 @@ When executing the SSRN submission:
   * *Information Systems & eBusiness Network (ISN)*
   * *Economics Research Network (ERN) / Innovation & Technology Management*
   * *Artificial Intelligence & Machine Learning Subject Matter e-Journal*
-- [ ] **Data Availability Statement:** Embed Zenodo Concept DOI `10.5281/zenodo.21532574` directly into the abstract.
+- [ ] **Data Availability Statement:** Embed Zenodo Preprint DOI `10.5281/zenodo.25068658` and GitHub URL directly into the abstract.
 - [ ] **Ethics & AI Declarations:** Attach verbatim disclosures from [`docs/declarations_and_credit.md`](declarations_and_credit.md).
 
