@@ -1,6 +1,6 @@
 # Source Tiering / Weighting Analysis — Research Repository
 
-Research repository for a co-authored analytical contribution to:
+Research repository for an independent analytical extension building upon:
 
 > **The Two-Clock Model: Structural Presence and AI Perception of
 > Technology Entities** (Mohan Das, 2026).

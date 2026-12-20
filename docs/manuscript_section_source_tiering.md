@@ -3,7 +3,7 @@
 
 # Empirical Sensitivity of the Two-Clock Dynamic to Source Authority: A Three-Tier Citation Weighting Model
 
-> **Authors:** Prem Sargara & Viveka Mohan Das  
+> **Author:** Prem Sargara (building upon the Two-Clock Model of Viveka Mohan Das)  
 > **Target Manuscript:** *The Two-Clock Model: Structural Presence and AI Perception of Technology Entities*  
 > **Section Scope:** Computational Methodology, Empirical Findings, Sensitivity Analysis & Information Diffusion Dynamics  
 > **Repository:** `two-clock-source-tiering` ([https://github.com/PREMRAJESH/two-clock-source-tiering](https://github.com/PREMRAJESH/two-clock-source-tiering)) | **Preprint Zenodo DOI:** [10.5281/zenodo.25068658](https://doi.org/10.5281/zenodo.25068658)
