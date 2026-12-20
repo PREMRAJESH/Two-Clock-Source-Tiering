@@ -1,5 +1,8 @@
 # Source Tiering / Weighting Analysis — Research Repository
 
+**Preprint:** *Domain Coverage Prominence and Citation Ramp Collapse: A Diagnostic Study of Source-Weighted Precedence in AI Perception Research* — **Prem Sargara** (Independent Researcher; ORCID: [`0009-0006-9428-5407`](https://orcid.org/0009-0006-9428-5407))  
+**Zenodo Preprint:** [`10.5281/zenodo.25080482`](https://doi.org/10.5281/zenodo.25080482) | **SSRN Abstract:** [`7812260`](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7812260)
+
 Research repository for an independent analytical extension building upon:
 
 > **The Two-Clock Model: Structural Presence and AI Perception of
